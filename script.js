@@ -18,45 +18,50 @@
     return `${number} ${unit}`;
   }
 
-  function updateServings() {
-    servingsOutput.value = servings;
-    servingsOutput.textContent = servings;
-    servingsLabel.textContent = servings;
-    document.querySelector('#prep-time').textContent = Math.max(1, Math.round(15 * servings / 4));
-    amounts.forEach((item) => {
-      const scaled = Number(item.dataset.base) * servings / 4;
-      item.textContent = formatAmount(scaled, item.dataset.unit);
+  if (servingsOutput) {
+    function updateServings() {
+      servingsOutput.value = servings;
+      servingsOutput.textContent = servings;
+      if (servingsLabel) servingsLabel.textContent = servings;
+      const prepTime = document.querySelector('#prep-time');
+      if (prepTime) prepTime.textContent = Math.max(1, Math.round(15 * servings / 4));
+      amounts.forEach((item) => {
+        const scaled = Number(item.dataset.base) * servings / 4;
+        item.textContent = formatAmount(scaled, item.dataset.unit);
+      });
+      scaledInstructions.forEach((item) => {
+        const scaled = Number(item.dataset.base) * servings / 4;
+        item.textContent = formatAmount(scaled, item.dataset.unit);
+      });
+    }
+
+    document.querySelector('#servings-minus')?.addEventListener('click', () => {
+      if (servings > 1) { servings -= 1; updateServings(); }
     });
-    scaledInstructions.forEach((item) => {
-      const scaled = Number(item.dataset.base) * servings / 4;
-      item.textContent = formatAmount(scaled, item.dataset.unit);
+    document.querySelector('#servings-plus')?.addEventListener('click', () => {
+      if (servings < 24) { servings += 1; updateServings(); }
     });
   }
-
-  document.querySelector('#servings-minus').addEventListener('click', () => {
-    if (servings > 1) { servings -= 1; updateServings(); }
-  });
-  document.querySelector('#servings-plus').addEventListener('click', () => {
-    if (servings < 24) { servings += 1; updateServings(); }
-  });
 
   function updateProgress() {
     const ready = checks.filter((input) => input.checked).length;
-    document.querySelector('#progress-label').textContent = `${ready} / ${checks.length} préparés`;
-    document.querySelector('#progress-fill').style.width = `${checks.length ? ready / checks.length * 100 : 0}%`;
+    const progressLabel = document.querySelector('#progress-label');
+    const progressFill = document.querySelector('#progress-fill');
+    if (progressLabel) progressLabel.textContent = `${ready} / ${checks.length} préparés`;
+    if (progressFill) progressFill.style.width = `${checks.length ? ready / checks.length * 100 : 0}%`;
   }
   checks.forEach((input) => input.addEventListener('change', updateProgress));
 
-  document.querySelector('#print-recipe').addEventListener('click', () => window.print());
+  document.querySelector('#print-recipe')?.addEventListener('click', () => window.print());
 
   const menuButton = document.querySelector('.menu-toggle');
   const nav = document.querySelector('#navigation');
-  menuButton.addEventListener('click', () => {
+  menuButton?.addEventListener('click', () => {
     const open = menuButton.getAttribute('aria-expanded') !== 'true';
     menuButton.setAttribute('aria-expanded', String(open));
     nav.classList.toggle('is-open', open);
   });
-  nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+  nav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
     menuButton.setAttribute('aria-expanded', 'false');
     nav.classList.remove('is-open');
   }));
